@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Currency Converter Futuristik</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #ff9aeb, #6dd5fa, #2980b9);
+      background-size: 400% 400%;
+      animation: gradientBG 12s ease infinite;
+    }
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center min-h-screen text-white">
+  <div class="bg-white/10 backdrop-blur-lg rounded-2xl shadow-xl p-8 w-full max-w-md">
+    <h1 class="text-3xl font-bold text-center mb-6 text-pink-200">💱 Currency Converter</h1>
+
+    <!-- Input Amount -->
+    <div class="mb-4">
+      <label class="block mb-2 text-sm">Jumlah</label>
+      <input id="amount" type="number" placeholder="Masukkan jumlah" class="w-full p-3 rounded-lg text-gray-800" />
+    </div>
+
+    <!-- From & To Currency -->
+    <div class="grid grid-cols-2 gap-4 mb-4">
+      <div>
+        <label class="block mb-2 text-sm">Dari</label>
+        <select id="from" class="w-full p-3 rounded-lg text-gray-800"></select>
+      </div>
+      <div>
+        <label class="block mb-2 text-sm">Ke</label>
+        <select id="to" class="w-full p-3 rounded-lg text-gray-800"></select>
+      </div>
+    </div>
+
+    <!-- Convert Button -->
+    <button id="convert" class="w-full bg-pink-500 hover:bg-pink-600 text-white py-3 rounded-xl font-semibold shadow-lg transition">Convert</button>
+
+    <!-- Result -->
+    <div id="result" class="mt-6 text-center text-xl font-bold text-blue-100"></div>
+  </div>
+
+  <script>
+    const currencyList = [
+      "USD", "EUR", "JPY", "IDR", "GBP", "AUD", "CAD", "SGD", "CHF", "CNY", 
+      "HKD", "NZD", "SEK", "NOK", "DKK", "INR", "KRW", "MXN", "BRL", "ZAR", 
+      "AED", "SAR", "TRY", "RUB", "PLN", "THB", "VND", "MYR", "PHP", "EGP"
+    ];
+
+    const from = document.getElementById("from");
+    const to = document.getElementById("to");
+    const amount = document.getElementById("amount");
+    const result = document.getElementById("result");
+    const convertBtn = document.getElementById("convert");
+
+    currencyList.forEach(curr => {
+      from.innerHTML += `<option value="${curr}">${curr}</option>`;
+      to.innerHTML += `<option value="${curr}">${curr}</option>`;
+    });
+    from.value = "USD";
+    to.value = "IDR";
+
+    async function getRate(fromCurr, toCurr) {
+      try {
+        const res = await fetch(`https://open.er-api.com/v6/latest/${fromCurr}`);
+        const data = await res.json();
+        return data.rates[toCurr];
+      } catch (e) {
+        alert("Gagal mengambil data kurs");
+      }
+    }
+
+    convertBtn.addEventListener("click", async () => {
+      const amt = parseFloat(amount.value);
+      if (isNaN(amt)) return alert("Masukkan jumlah yang valid");
+      const rate = await getRate(from.value, to.value);
+      if (!rate) return alert("Data kurs tidak ditemukan");
+      const converted = (amt * rate).toFixed(2);
+      result.textContent = `${amt} ${from.value} = ${converted} ${to.value}`;
+    });
+  </script>
+</body>
+</html>
